@@ -14,6 +14,8 @@
 [![Video](https://img.shields.io/badge/Video-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=3FrSH7MaSjU)
 [![Code](https://img.shields.io/badge/Code-SWR-24292F?style=for-the-badge&logo=github)](code/)
 [![Dataset](https://img.shields.io/badge/Dataset-SWR--Bench-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/datasets/ming0531/SWR-Bench)
+[![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fdatasets%2Fming0531%2FSWR-Bench%3Fexpand%3DdownloadsAllTime&query=%24.downloadsAllTime&label=Downloads&logo=huggingface&logoColor=black&color=ffcc4d&style=for-the-badge)](https://huggingface.co/datasets/ming0531/SWR-Bench)
+[![HF Paper](https://img.shields.io/badge/HF%20Paper-2610.19520-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/papers/2610.19520)
 
 **See what a 3D scene is made of, not only how it looks.**
 

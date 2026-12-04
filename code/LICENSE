@@ -20,8 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Third-party components in abundance_gs/third_party/ and the files adapted
-from third-party projects (abundance_gs/scene_loader.py, from 3D Gaussian
-Splatting, Inria; abundance_gs/nht/trainer.py, from neural-harmonic-textures,
+Third-party components in spectral_world_renderer/third_party/ and the files adapted
+from third-party projects (spectral_world_renderer/scene_loader.py, from 3D Gaussian
+Splatting, Inria; spectral_world_renderer/nht/trainer.py, from neural-harmonic-textures,
 Apache-2.0) are not covered by this license; they remain under their own
-licenses, listed in abundance_gs/third_party/THIRD_PARTY.md.
+licenses, listed in spectral_world_renderer/third_party/THIRD_PARTY.md.

@@ -2,9 +2,9 @@
   "extends": "swr_bench",
   "description": "SWR-Bench NVIDIA HQ, main-table model K = 32, standard preset, seed 42",
   "data": {
-    "anchor_scene": "${ABGS_DATA_ROOT}/swr_bench/nvidia_hq/anchor_input",
-    "noisy_dataset": "${ABGS_DATA_ROOT}/swr_bench/nvidia_hq/noisy",
-    "clean_dataset": "${ABGS_DATA_ROOT}/swr_bench/nvidia_hq/clean",
+    "anchor_scene": "${SWR_DATA_ROOT}/swr_bench/nvidia_hq/anchor_input",
+    "noisy_dataset": "${SWR_DATA_ROOT}/swr_bench/nvidia_hq/noisy",
+    "clean_dataset": "${SWR_DATA_ROOT}/swr_bench/nvidia_hq/clean",
     "clean_hsi_subdir": "hsi",
     "label_space": "classes8"
   },
@@ -12,8 +12,8 @@
     "resolution": "1"
   },
   "packs": {
-    "train": "${ABGS_DATA_ROOT}/packs/nvidia_hq/train",
-    "eval": "${ABGS_DATA_ROOT}/packs/nvidia_hq/eval"
+    "train": "${SWR_DATA_ROOT}/packs/nvidia_hq/train",
+    "eval": "${SWR_DATA_ROOT}/packs/nvidia_hq/eval"
   },
   "decoder": {
     "materials": 24
@@ -38,10 +38,10 @@
     ]
   },
   "paper_model": {
-    "anchor_ply": "${ABGS_MODELS_ROOT}/nvidia_hq/anchor/point_cloud.ply",
-    "source": "${ABGS_MODELS_ROOT}/nvidia_hq/source/ckpt.pt",
-    "clusters": "${ABGS_MODELS_ROOT}/nvidia_hq/clusters_K24",
-    "model": "${ABGS_MODELS_ROOT}/nvidia_hq/decoder/model_ema.pt",
-    "eval_dir": "${ABGS_MODELS_ROOT}/nvidia_hq/eval"
+    "anchor_ply": "${SWR_MODELS_ROOT}/nvidia_hq/anchor/point_cloud.ply",
+    "source": "${SWR_MODELS_ROOT}/nvidia_hq/source/ckpt.pt",
+    "clusters": "${SWR_MODELS_ROOT}/nvidia_hq/clusters_K24",
+    "model": "${SWR_MODELS_ROOT}/nvidia_hq/decoder/model_ema.pt",
+    "eval_dir": "${SWR_MODELS_ROOT}/nvidia_hq/eval"
   }
 }

@@ -2,9 +2,9 @@
   "extends": "swr_bench",
   "description": "SWR-Bench City variant (stress): reference preset, K = 11 (number of material classes), seed 42",
   "data": {
-    "anchor_scene": "${ABGS_DATA_ROOT}/swr_bench/city_stress/anchor_input",
-    "noisy_dataset": "${ABGS_DATA_ROOT}/swr_bench/city_stress/noisy",
-    "clean_dataset": "${ABGS_DATA_ROOT}/swr_bench/city_stress/clean",
+    "anchor_scene": "${SWR_DATA_ROOT}/swr_bench/city_stress/anchor_input",
+    "noisy_dataset": "${SWR_DATA_ROOT}/swr_bench/city_stress/noisy",
+    "clean_dataset": "${SWR_DATA_ROOT}/swr_bench/city_stress/clean",
     "clean_hsi_subdir": "hsi",
     "label_space": "classes11"
   },
@@ -12,8 +12,8 @@
     "resolution": "1"
   },
   "packs": {
-    "train": "${ABGS_DATA_ROOT}/packs/city_stress/train",
-    "eval": "${ABGS_DATA_ROOT}/packs/city_stress/eval"
+    "train": "${SWR_DATA_ROOT}/packs/city_stress/train",
+    "eval": "${SWR_DATA_ROOT}/packs/city_stress/eval"
   },
   "decoder": {
     "preset": "reference",
@@ -29,9 +29,9 @@
     ]
   },
   "paper_model": {
-    "anchor_ply": "${ABGS_MODELS_ROOT}/city_stress/anchor/point_cloud.ply",
-    "source": "${ABGS_MODELS_ROOT}/city_stress/source/ckpt.pt",
-    "model": "${ABGS_MODELS_ROOT}/city_stress/decoder/model_ema.pt",
-    "eval_dir": "${ABGS_MODELS_ROOT}/city_stress/eval"
+    "anchor_ply": "${SWR_MODELS_ROOT}/city_stress/anchor/point_cloud.ply",
+    "source": "${SWR_MODELS_ROOT}/city_stress/source/ckpt.pt",
+    "model": "${SWR_MODELS_ROOT}/city_stress/decoder/model_ema.pt",
+    "eval_dir": "${SWR_MODELS_ROOT}/city_stress/eval"
   }
 }

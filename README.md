@@ -47,7 +47,7 @@ A spectral query takes about 3 ms.
 
 ## Interactive viewer
 
-`abgs viewer` opens a trained scene in the browser, built on [viser](https://github.com/nerfstudio-project/viser) as the nerfstudio viewer is. It renders spectral bands, false-colour composites, abundances and material labels from any camera, runs every query mode above with 3D highlighting, lists the Gaussians along a clicked ray with their weights and abundances, and starts training, evaluation and exports.
+`swr viewer` opens a trained scene in the browser, built on [viser](https://github.com/nerfstudio-project/viser) as the nerfstudio viewer is. It renders spectral bands, false-colour composites, abundances and material labels from any camera, runs every query mode above with 3D highlighting, lists the Gaussians along a clicked ray with their weights and abundances, and starts training, evaluation and exports.
 
 <div align="center">
 <a href=".github/readme/viewer_highlights.mp4"><img src=".github/readme/viewer_click_query.webp" width="640" alt="SWR viewer: a click on shaded wood in Market retrieves every wooden surface, in sun and in shade."></a>
@@ -55,7 +55,7 @@ A spectral query takes about 3 ms.
 </div>
 
 ```bash
-abgs viewer --scene market                 # http://127.0.0.1:7007
+swr viewer --scene market                  # http://127.0.0.1:7007
 ssh -L 7007:localhost:7007 <server>        # from a laptop, then open http://localhost:7007
 ```
 
@@ -73,13 +73,13 @@ See [`code/README.md`](code/README.md#viewer) for all tabs and options.
 
 ## Code
 
-The SWR implementation is in [`code/`](code/). See [`code/README.md`](code/README.md) for installation, data roots and the training and evaluation stages; third-party components and their licences are listed in [`code/abundance_gs/third_party/THIRD_PARTY.md`](code/abundance_gs/third_party/THIRD_PARTY.md).
+The SWR implementation is in [`code/`](code/). See [`code/README.md`](code/README.md) for installation, data roots and the training and evaluation stages; third-party components and their licences are listed in [`code/spectral_world_renderer/third_party/THIRD_PARTY.md`](code/spectral_world_renderer/third_party/THIRD_PARTY.md).
 
 ```bash
 cd code
 env/setup.sh                 # environment, pinned packages and CUDA extensions
-abgs run  --scene market --workdir $W     # all stages for one scene (see code/README.md for data roots)
-abgs eval --scene market --output $W/eval
+swr run  --scene market --workdir $W      # all stages for one scene (see code/README.md for data roots)
+swr eval --scene market --output $W/eval
 ```
 
 ## Citation
@@ -128,7 +128,7 @@ Then open <http://localhost:8000>. Python's built-in server does not answer HTTP
 
 ## License
 
-The SWR code is released under the [MIT License](LICENSE). Third-party components in `code/abundance_gs/third_party/` keep their own licences, listed in [`THIRD_PARTY.md`](code/abundance_gs/third_party/THIRD_PARTY.md); this includes the adapted files `code/abundance_gs/scene_loader.py` and `code/abundance_gs/nht/trainer.py`. The components derived from 3D Gaussian Splatting (Inria) are restricted to non-commercial research use.
+The SWR code is released under the [MIT License](LICENSE). Third-party components in `code/spectral_world_renderer/third_party/` keep their own licences, listed in [`THIRD_PARTY.md`](code/spectral_world_renderer/third_party/THIRD_PARTY.md); this includes the adapted files `code/spectral_world_renderer/scene_loader.py` and `code/spectral_world_renderer/nht/trainer.py`. The components derived from 3D Gaussian Splatting (Inria) are restricted to non-commercial research use.
 
 ## Acknowledgements
 

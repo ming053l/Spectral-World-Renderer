@@ -1,9 +1,9 @@
-"""Unit tests of the abundance_gs package (CPU), plus an opt-in GPU smoke test.
+"""Unit tests of the spectral_world_renderer package (CPU), plus an opt-in GPU smoke test.
 
 Run in the package environment:  env/run.sh -1 tests/test_package.py
-GPU smoke test (a 20-step train + eval + render + fps through abgs.py on a real pack):
-  ABGS_SMOKE_GPU=<gpu> ABGS_SMOKE_PACK=<pack> ABGS_SMOKE_SOURCE=<source ckpt> ABGS_SMOKE_OUT=<empty dir> \
-  [ABGS_SMOKE_CLUSTERS=<cache> ABGS_SMOKE_K=<K>] env/run.sh <gpu> tests/test_package.py GPUSmoke
+GPU smoke test (a 20-step train + eval + render + fps through swr.py on a real pack):
+  SWR_SMOKE_GPU=<gpu> SWR_SMOKE_PACK=<pack> SWR_SMOKE_SOURCE=<source ckpt> SWR_SMOKE_OUT=<empty dir> \
+  [SWR_SMOKE_CLUSTERS=<cache> SWR_SMOKE_K=<K>] env/run.sh <gpu> tests/test_package.py GPUSmoke
 """
 import contextlib
 import io
@@ -26,8 +26,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from abundance_gs import cli, clusters, data, evaluate, inference, metrics, model, pipeline, records, scenes, train  # noqa: E402
-from abundance_gs.defaults import PRESETS, Decoder                                            # noqa: E402
+from spectral_world_renderer import cli, clusters, data, evaluate, inference, metrics, model, pipeline, records, scenes, train  # noqa: E402
+from spectral_world_renderer.defaults import PRESETS, Decoder                                            # noqa: E402
 
 
 def fixture(root, bands=21, views=10, spatial=16):
@@ -53,14 +53,14 @@ def fixture(root, bands=21, views=10, spatial=16):
 class CLITests(unittest.TestCase):
     def test_help_of_every_stage(self):
         for stage in [None, *cli.STAGES]:
-            argv = [sys.executable, str(ROOT / 'abgs.py')] + ([stage] if stage else []) + ['--help']
+            argv = [sys.executable, str(ROOT / 'swr.py')] + ([stage] if stage else []) + ['--help']
             with self.subTest(stage=stage):
                 result = subprocess.run(argv, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn('usage', result.stdout)
 
     def test_every_extension_has_its_sources(self):
-        from abundance_gs import ext
+        from spectral_world_renderer import ext
         for name in ext.SPECS:
             with self.subTest(extension=name):
                 spec = ext.SPECS[name]()
@@ -118,21 +118,21 @@ class SceneConfigTests(unittest.TestCase):
                                 self.assertTrue(Path(value).exists(), f'{name}: {section}.{key} = {value}')
 
     def test_roots(self):
-        with mock.patch.dict(os.environ, {'ABGS_DATA_ROOT': '/data'}):
-            self.assertEqual(scenes.resolve('${ABGS_DATA_ROOT}/packs/x/train', {}), '/data/packs/x/train')
+        with mock.patch.dict(os.environ, {'SWR_DATA_ROOT': '/data'}):
+            self.assertEqual(scenes.resolve('${SWR_DATA_ROOT}/packs/x/train', {}), '/data/packs/x/train')
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop('ABGS_MODELS_ROOT', None)
-            local = {'links': {'${ABGS_MODELS_ROOT}/x': '/a/b', '${ABGS_MODELS_ROOT}/x/decoder': '/c'},
-                     'roots': {'ABGS_MODELS_ROOT': '/m'}}
-            self.assertEqual(scenes.resolve('${ABGS_MODELS_ROOT}/x/decoder/model_ema.pt', local), '/c/model_ema.pt')
-            self.assertEqual(scenes.resolve('${ABGS_MODELS_ROOT}/x/source', local), '/a/b/source')
-            self.assertEqual(scenes.resolve('${ABGS_MODELS_ROOT}/y', local), '/m/y')
-            self.assertEqual(scenes.resolve('${ABGS_MODELS_ROOT}/y', {}), '${ABGS_MODELS_ROOT}/y')
+            os.environ.pop('SWR_MODELS_ROOT', None)
+            local = {'links': {'${SWR_MODELS_ROOT}/x': '/a/b', '${SWR_MODELS_ROOT}/x/decoder': '/c'},
+                     'roots': {'SWR_MODELS_ROOT': '/m'}}
+            self.assertEqual(scenes.resolve('${SWR_MODELS_ROOT}/x/decoder/model_ema.pt', local), '/c/model_ema.pt')
+            self.assertEqual(scenes.resolve('${SWR_MODELS_ROOT}/x/source', local), '/a/b/source')
+            self.assertEqual(scenes.resolve('${SWR_MODELS_ROOT}/y', local), '/m/y')
+            self.assertEqual(scenes.resolve('${SWR_MODELS_ROOT}/y', {}), '${SWR_MODELS_ROOT}/y')
 
     def test_command_line_overrides_scene_and_scene_overrides_defaults(self):
         args = cli.parse(['eval', '--model', 'm', '--pack', 'p', '--output', 'o'])
         self.assertEqual((args.foreground, args.clean_hsi_subdir, args.scorer), ('coverage', 'hsi', None))
-        with mock.patch.dict(os.environ, {'ABGS_DATA_ROOT': '/d', 'ABGS_MODELS_ROOT': '/m'}):
+        with mock.patch.dict(os.environ, {'SWR_DATA_ROOT': '/d', 'SWR_MODELS_ROOT': '/m'}):
             args = cli.parse(['train', '--scene', 'market', '--output', 'o'])
             self.assertEqual((args.materials, args.preset, str(args.clusters)), (24, 'standard', '/m/market/clusters_K24'))
             args = cli.parse(['train', '--scene', 'market', '--output', 'o', '-K', '16', '--reference'])
@@ -148,7 +148,7 @@ class SceneConfigTests(unittest.TestCase):
         args = SimpleNamespace(scorer='benchmark', scorer_args=None, output=Path('/e'), dataset=None, clean_dataset=Path('/c'))
         pack = SimpleNamespace(meta={'source_path': '/noisy'})
         self.assertEqual(evaluate.scorer_command(args, pack)[1:],
-                         ['-m', 'abundance_gs.scorers.benchmark', '--dataset', '/noisy', '--predictions', '/e/predictions',
+                         ['-m', 'spectral_world_renderer.scorers.benchmark', '--dataset', '/noisy', '--predictions', '/e/predictions',
                           '--endmembers', '/e/endmembers_radiance.npy', '--split', 'test', '--output',
                           '/e/benchmark_material_evaluation.json'])
         args.scorer, args.scorer_args = 'nvidia', scenes.get(scenes.load('nvidia_hq'), 'eval.scorer_args')
@@ -156,7 +156,7 @@ class SceneConfigTests(unittest.TestCase):
         for name in scenes.names():
             scorer = scenes.get(scenes.load(name), 'eval.scorer')
             if scorer is not None:
-                self.assertTrue((ROOT / 'abundance_gs/scorers' / f'{scorer}.py').is_file(), name)
+                self.assertTrue((ROOT / 'spectral_world_renderer/scorers' / f'{scorer}.py').is_file(), name)
 
 
 class ModelTests(unittest.TestCase):
@@ -211,7 +211,7 @@ class DataAndClusterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(2)
-        cls.tmp = tempfile.TemporaryDirectory(prefix='abgs_package_test_')
+        cls.tmp = tempfile.TemporaryDirectory(prefix='swr_package_test_')
         cls.root = Path(cls.tmp.name)
         cls.pack_path = fixture(cls.root / 'pack')
 
@@ -298,7 +298,7 @@ class DataAndClusterTests(unittest.TestCase):
 
 class RecordTests(unittest.TestCase):
     def test_record_round_trip_and_matching(self):
-        with tempfile.TemporaryDirectory(prefix='abgs_package_test_') as tmp:
+        with tempfile.TemporaryDirectory(prefix='swr_package_test_') as tmp:
             out = Path(tmp)
             self.assertIsNone(records.read(out, 'source'))
             records.complete(out, 'source', {'pack': 'a'}, {'steps': 5}, checkpoint='ckpt.pt')
@@ -310,7 +310,7 @@ class RecordTests(unittest.TestCase):
             self.assertFalse(records.is_complete(out, 'source', {'pack': 'a'}, {'steps': 6}))
 
     def test_outputs_without_records_are_read_from_stage_files(self):
-        with tempfile.TemporaryDirectory(prefix='abgs_package_test_') as tmp:
+        with tempfile.TemporaryDirectory(prefix='swr_package_test_') as tmp:
             out = Path(tmp)
             (out / 'status.json').write_text(json.dumps({'status': 'complete', 'metrics_ema': {'psnr': 30.}}))
             record = records.read(out, 'train')
@@ -320,7 +320,7 @@ class RecordTests(unittest.TestCase):
 
 
     def test_run_skips_stages_whose_records_match(self):
-        with tempfile.TemporaryDirectory(prefix='abgs_package_test_') as tmp:
+        with tempfile.TemporaryDirectory(prefix='swr_package_test_') as tmp:
             tmp = Path(tmp)
             pack = fixture(tmp / 'pack')
             (tmp / 'scene').mkdir()
@@ -391,7 +391,7 @@ class HitTests(unittest.TestCase):
             model.Hits(splats, pack, 0).trace(0)
 
 
-@unittest.skipUnless(os.environ.get('ABGS_SMOKE_GPU'), 'set ABGS_SMOKE_GPU / _PACK / _SOURCE / _OUT for the GPU smoke test')
+@unittest.skipUnless(os.environ.get('SWR_SMOKE_GPU'), 'set SWR_SMOKE_GPU / _PACK / _SOURCE / _OUT for the GPU smoke test')
 class GPUSmoke(unittest.TestCase):
     def test_fused_renderer_matches_fast(self):
         """Fused CUDA kernels (csrc/fused_render.cu) against render_view_fast on random hits of a random decoder."""
@@ -420,13 +420,13 @@ class GPUSmoke(unittest.TestCase):
         self.assertLess(float((fast[2] - fused[2]).abs().max()), 1e-5)
 
     def test_train_eval_render_fps(self):
-        gpu, pack, source = os.environ['ABGS_SMOKE_GPU'], os.environ['ABGS_SMOKE_PACK'], os.environ['ABGS_SMOKE_SOURCE']
-        out = Path(os.environ['ABGS_SMOKE_OUT'])
-        entry = ['python3', str(ROOT / 'abgs.py')]
-        env = {k: v for k, v in os.environ.items() if k not in ('ABGS_ENV', 'ABGS_CWD', 'CUDA_VISIBLE_DEVICES')}
-        extra = ['--clusters', os.environ['ABGS_SMOKE_CLUSTERS']] if os.environ.get('ABGS_SMOKE_CLUSTERS') else []
+        gpu, pack, source = os.environ['SWR_SMOKE_GPU'], os.environ['SWR_SMOKE_PACK'], os.environ['SWR_SMOKE_SOURCE']
+        out = Path(os.environ['SWR_SMOKE_OUT'])
+        entry = ['python3', str(ROOT / 'swr.py')]
+        env = {k: v for k, v in os.environ.items() if k not in ('SWR_ENV', 'SWR_CWD', 'CUDA_VISIBLE_DEVICES')}
+        extra = ['--clusters', os.environ['SWR_SMOKE_CLUSTERS']] if os.environ.get('SWR_SMOKE_CLUSTERS') else []
         run = lambda *a: subprocess.run([*entry, *a, '--gpu', gpu], env=env, check=True)
-        run('train', '--pack', pack, '--source', source, '--steps', '20', '-K', os.environ.get('ABGS_SMOKE_K', '16'),
+        run('train', '--pack', pack, '--source', source, '--steps', '20', '-K', os.environ.get('SWR_SMOKE_K', '16'),
             '--output', str(out / 'decoder'), *extra)
         status = json.loads((out / 'decoder/status.json').read_text())
         self.assertTrue(np.isfinite(status['metrics_ema']['hsi_psnr']))

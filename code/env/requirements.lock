@@ -1,4 +1,4 @@
-# Exact package set of the Abundance-GS environment (pip list after env/setup.sh); torch wheels from the cu126 index
+# Exact package set of the SWR environment (pip list after env/setup.sh); torch wheels from the cu126 index
 --extra-index-url https://download.pytorch.org/whl/cu126
 certifi==2026.10.23
 charset-normalizer==3.5.2

@@ -1,7 +1,7 @@
 # SWR
 
-Code for *Spectral World Renderer: Unified 3D Hyperspectral Unmixing*. The Python package `abundance_gs`
-and the `abgs` command implement the unmixing representation of SWR (Spectral World Renderer).
+Code for *Spectral World Renderer: Unified 3D Hyperspectral Unmixing*. The Python package `spectral_world_renderer`
+and the `swr` command implement the unmixing representation of SWR (Spectral World Renderer).
 
 [Chia-Ming Lee](https://ming053l.github.io/)<sup>1,2</sup> · Yu-Jou Hsiao<sup>3</sup> · [Ming-Ching Chang](https://mingching.github.io/)<sup>1</sup> · [Xin Li](https://scholar.google.com/citations?user=gMBvzGoAAAAJ&hl=en)<sup>1</sup> · [Yu-Lun Liu](https://yulunalexliu.github.io/)<sup>2</sup> · [Chih-Chung Hsu](https://cchsu.info/)<sup>2,3</sup>
 
@@ -19,9 +19,9 @@ composited abundances to the cluster labels y_r (weight .05, fading to a floor o
 ## Install
 
 ```bash
-env/setup.sh                 # conda env in ~/envs/abundance_gs (or $ABGS_ENV_PREFIX): python 3.10, CUDA 12.9 compiler,
+env/setup.sh                 # conda env in ~/envs/swr (or $SWR_ENV_PREFIX): python 3.10, CUDA 12.9 compiler,
                              # pinned packages (env/requirements.lock), tiny-cuda-nn, LPIPS weights; then
-                             # `pip install -e .` (console script `abgs`) and `abgs build` (all CUDA extensions)
+                             # `pip install -e .` (console script `swr`) and `swr build` (all CUDA extensions)
 env/run.sh -1 tests/test_package.py
 ```
 
@@ -29,12 +29,12 @@ In an existing environment with the pinned packages, the same two steps by hand:
 
 ```bash
 pip install --no-deps --no-build-isolation -e .
-abgs build                   # compiles the CUDA extensions (gsplat, rasterizers, SSIM, fused renderer), ~10-15 min
+swr build                    # compiles the CUDA extensions (gsplat, rasterizers, SSIM, fused renderer), ~10-15 min
 ```
 
-`abgs <stage> ...` (or `python abgs.py <stage> ...` from any `python3`) re-executes itself in the environment of
+`swr <stage> ...` (or `python swr.py <stage> ...` from any `python3`) re-executes itself in the environment of
 `env/env.sh`, which also selects the compiler: on hosts whose system g++ is older than 11, the environment's
-conda g++ builds the extensions. Extensions live in `$ABGS_BUILD_DIR` (default `~/.cache/abundance_gs/build`) and
+conda g++ builds the extensions. Extensions live in `$SWR_BUILD_DIR` (default `~/.cache/swr/build`) and
 are rebuilt only when their sources change; an extension missing at first use is built then. `--gpu N` selects the
 card; `--gpu auto` (default) takes the card with the most free memory.
 
@@ -43,16 +43,16 @@ card; `--gpu auto` (default) takes the card with the most free memory.
 Scene configurations refer to two roots, read from the environment:
 
 ```
-$ABGS_DATA_ROOT/
+$SWR_DATA_ROOT/
   swr_bench/<scene>/{noisy,clean,anchor_input}     SWR-Bench datasets and the RGB input of the anchor
   {nespof,hsi_sc,hs_nerf}/<scene>/{anchor_input,source}
   packs/<scene>/{train,eval}                       packs (cameras, split, RGB, HSI paths) for training and evaluation
-$ABGS_MODELS_ROOT/<scene>/
+$SWR_MODELS_ROOT/<scene>/
   anchor/point_cloud.ply  source/ckpt.pt  clusters_K<K>/  decoder/model_ema.pt  eval/  reference/{state.pt,anchor}
 ```
 
 Alternatively, an untracked `configs/local_roots.json` maps the logical paths to existing locations:
-`{"roots": {"ABGS_DATA_ROOT": "/data/abgs"}, "links": {"${ABGS_MODELS_ROOT}/market/decoder": "/runs/m/decoder"}}`
+`{"roots": {"SWR_DATA_ROOT": "/data/swr"}, "links": {"${SWR_MODELS_ROOT}/market/decoder": "/runs/m/decoder"}}`
 (`links`: longest matching prefix; environment variables take precedence).
 
 ## Stages
@@ -72,16 +72,16 @@ Alternatively, an untracked `configs/local_roots.json` maps the logical paths to
 | `scenes`, `build` | list scene configurations; compile CUDA extensions | |
 
 ```bash
-abgs anchor  --scene-dir $D/anchor_input --resolution 1 --output $W/anchor
-abgs pack    --state $M/reference/state.pt --scene-id market --output $W/pack
-abgs source  --pack $P/train --anchor-ply $W/anchor/point_cloud/iteration_30000/point_cloud.ply --output $W/source
-abgs prepare --pack $P/train --materials 24 --output $W/clusters_K24
-abgs train   --pack $P/train --source $W/source/ckpts/ckpt_4999_rank0.pt --clusters $W/clusters_K24 \
+swr anchor  --scene-dir $D/anchor_input --resolution 1 --output $W/anchor
+swr pack    --state $M/reference/state.pt --scene-id market --output $W/pack
+swr source  --pack $P/train --anchor-ply $W/anchor/point_cloud/iteration_30000/point_cloud.ply --output $W/source
+swr prepare --pack $P/train --materials 24 --output $W/clusters_K24
+swr train   --pack $P/train --source $W/source/ckpts/ckpt_4999_rank0.pt --clusters $W/clusters_K24 \
              --materials 24 --output $W/decoder
-abgs eval    --model $W/decoder/model_ema.pt --pack $P/eval --clean-dataset $D/clean --scorer benchmark --output $W/eval
-abgs render  --model $W/decoder/model_ema.pt --pack $P/eval --views test --fast --output $W/maps
-abgs fps     --model $W/decoder/model_ema.pt --pack $P/eval --output $W/fps.json
-abgs run     --scene market --workdir $W
+swr eval    --model $W/decoder/model_ema.pt --pack $P/eval --clean-dataset $D/clean --scorer benchmark --output $W/eval
+swr render  --model $W/decoder/model_ema.pt --pack $P/eval --views test --fast --output $W/maps
+swr fps     --model $W/decoder/model_ema.pt --pack $P/eval --output $W/fps.json
+swr run     --scene market --workdir $W
 ```
 
 ## Scene configurations
@@ -91,10 +91,10 @@ evaluation settings, figure views and the trained models of each scene in the pa
 option not given on the command line is taken from it; `--print-config` shows the result.
 
 ```bash
-abgs scenes
-abgs eval   --scene market --output $W/eval
-abgs render --scene karst --views figures --fast --output $W/maps
-abgs train  --scene market -K 16 --output $W/k16
+swr scenes
+swr eval   --scene market --output $W/eval
+swr render --scene karst --views figures --fast --output $W/maps
+swr train  --scene market -K 16 --output $W/k16
 ```
 
 Scenes: SWR-Bench market, botanical, study, office, karst, forbidden_city, nvidia_hq, city and the City variants
@@ -107,7 +107,7 @@ harsh_set1, harsh_set2, fakeplant1_2.
 | `data.label_space` | label space of the scorer report that holds the paper's mIoU (informational) |
 | `packs.train`, `packs.eval` | training pack (SWR-Bench: 480x270) and evaluation pack (SWR-Bench: native 960x540) |
 | `decoder.preset`, `decoder.materials`, `decoder.val_every_n_train` | preset, K, held-out HSI TRAIN views |
-| `eval.scorer`, `eval.scorer_args`, `eval.foreground` | material scorer (`abundance_gs/scorers/<name>.py`), its command line, GT foreground rule |
+| `eval.scorer`, `eval.scorer_args`, `eval.foreground` | material scorer (`spectral_world_renderer/scorers/<name>.py`), its command line, GT foreground rule |
 | `views.figures`, `views.retain` | figure views (`render --views figures`); abundance maps kept after scoring |
 | `paper_model.*` | anchor ply, source checkpoint, cluster cache, decoder, evaluation of the paper's model |
 
@@ -131,15 +131,15 @@ Cluster caches are validated (K, bands, grid, pack, TRAIN subset, hashes) before
 
 `eval`: `--clean-dataset` selects the benchmark layout (otherwise TEST views are scored against the pack's HSI),
 `--foreground {coverage,surface}`, `--class-spectral`, `--fast` (fp16 MLP, hits with weight < 1e-4 skipped; scores
-within 1e-3), `--fused` (the fast renderer with fused CUDA kernels, `abundance_gs/csrc/fused_render.cu`: per-hit
+within 1e-3), `--fused` (the fast renderer with fused CUDA kernels, `spectral_world_renderer/csrc/fused_render.cu`: per-hit
 encoding and the fp16 MLP on tensor cores in one kernel, compositing in another; agrees with `--fast` to fp16
 rounding), `--scorer/--scorer-args/--dataset`, `--retain-views`. `prepare --device cuda` clusters on the GPU (not
 bitwise equal to the CPU path; recorded in `preparation.json`).
 
 ## Outputs
 
-Every stage writes `abgs_record.json` into its output directory: the stage, digests of its inputs, the options
-that determine the result, and its main outputs (`abundance_gs/records.py`). `run` skips a stage whose record
+Every stage writes `swr_record.json` into its output directory: the stage, digests of its inputs, the options
+that determine the result, and its main outputs (`spectral_world_renderer/records.py`). `run` skips a stage whose record
 matches the current inputs and options; output directories without a record are read through their stage files.
 
 - `status.json`: TEST metrics of the raw and EMA decoder at the pack resolution (`unified_hsi_metrics`, macro mean
@@ -151,21 +151,21 @@ matches the current inputs and options; output directories without a record are 
 
 ## Viewer
 
-`abgs viewer` serves an interactive viewer of a trained model in the browser, built on
+`swr viewer` serves an interactive viewer of a trained model in the browser, built on
 [viser](https://github.com/nerfstudio-project/viser) as the nerfstudio viewer is.
 
 ![SWR viewer](docs/viewer.jpg)
 
 ```bash
 # viser is in env/requirements.lock (installed by env/setup.sh)
-abgs viewer --scene market                     # the paper's model of the scene; http://127.0.0.1:7007
-abgs viewer --scene market --ckpt $W/decoder/model_ema.pt --port 7008
-abgs viewer --scene market --ckpt market/std_K32 --registry models.json   # a named checkpoint of a registry {name: path}
+swr viewer --scene market                      # the paper's model of the scene; http://127.0.0.1:7007
+swr viewer --scene market --ckpt $W/decoder/model_ema.pt --port 7008
+swr viewer --scene market --ckpt market/std_K32 --registry models.json    # a named checkpoint of a registry {name: path}
 ssh -L 7007:localhost:7007 <server>            # from a laptop, then open http://localhost:7007
 ```
 
 The server listens on `--host` (default `127.0.0.1`); `--gpu` as for the other stages (about 3 GiB). `--workdir`
-(default `~/.cache/abundance_gs/viewer`) holds the per-Gaussian query attributes, the jobs started from the viewer
+(default `~/.cache/swr/viewer`) holds the per-Gaussian query attributes, the jobs started from the viewer
 and the exports. The panel has eight tabs:
 
 - **Scene**: scene and checkpoint (paper model, registry entries, running jobs, any path); free camera, or a click on
@@ -185,9 +185,9 @@ and the exports. The panel has eight tabs:
   switches that remove endmembers from every render.
 - **Inspect**: a click shows the rendered spectrum against the endmember contributions and the Gaussians along the
   ray with their blend weights w_i, intensities s_i and abundances a_i (saved as JSON).
-- **Train**: `abgs anchor`, `source`, `prepare`, `train` or `run` as a subprocess with the log, progress and loss
+- **Train**: `swr anchor`, `source`, `prepare`, `train` or `run` as a subprocess with the log, progress and loss
   curve; `train --live-every N` writes an EMA preview every N updates, which the view follows.
-- **Eval**: `abgs eval` on the loaded model, then PSNR / SAM against the clean and noisy cubes, mIoU, per-class IoU
+- **Eval**: `swr eval` on the loaded model, then PSNR / SAM against the clean and noisy cubes, mIoU, per-class IoU
   and endmember angles; its class map replaces the current one.
 - **Export**: PNG of the view, the spectral cube (.npy, and .mat with wavelengths, abundances, opacity, E and the
   camera), a camera-path video (keyframes, H.264 through ffmpeg) and the selected Gaussians as a 3DGS .ply with their
@@ -212,12 +212,12 @@ Module boundaries:
   `viewer/queries.py` (per-Gaussian attributes and queries), `viewer/jobs.py` (stage subprocesses), `viewer/app.py` (GUI).
 
 **A scene** is a file `configs/scenes/<name>.json` with `"extends": "<dataset>"`; it is merged key by key onto
-`configs/datasets/<dataset>.json`, and `${ABGS_DATA_ROOT}` / `${ABGS_MODELS_ROOT}` are resolved in every string.
+`configs/datasets/<dataset>.json`, and `${SWR_DATA_ROOT}` / `${SWR_MODELS_ROOT}` are resolved in every string.
 `scenes.OPTIONS` maps stage options to dotted keys; only these keys fill options. Other keys are kept in the merged
 configuration (`--print-config` shows the filled options), so a new field needs no code until a stage reads it; a
 stage option is filled from a new key by adding it to `scenes.OPTIONS`.
 
-**A stage** is a module `abundance_gs/<module>.py` with `run(args)` and an entry `Stage(module, env, gpu_mib,
+**A stage** is a module `spectral_world_renderer/<module>.py` with `run(args)` and an entry `Stage(module, env, gpu_mib,
 description, options)` in `cli.STAGES`, where `options(parser)` adds its command-line options. For `run` to skip it
 when its output is current, the stage writes `records.complete(...)` at the end and gets a record type and an inputs
 function in `records.STAGE_RECORDS`; `pipeline.run` chains stages with `ensure(name, gpu, *options)`, which returns
@@ -251,11 +251,11 @@ Paper symbols and code names:
 | endmember freeze (3k updates) | `--freeze-endmembers` |
 | mIoU (TRAIN-fitted many-to-one map), EM, SAM | `scorers/benchmark.py` and the other scorers; `metrics.unified_hsi_metrics` |
 
-Third-party code and licences: `abundance_gs/third_party/THIRD_PARTY.md`.
+Third-party code and licences: `spectral_world_renderer/third_party/THIRD_PARTY.md`.
 
 ## License
 
-MIT License (see [LICENSE](LICENSE)). Third-party code keeps its own licences: `abundance_gs/third_party/THIRD_PARTY.md`; this includes the adapted files `abundance_gs/scene_loader.py` and `abundance_gs/nht/trainer.py`. The components derived from 3D Gaussian Splatting (Inria) are restricted to non-commercial research use.
+MIT License (see [LICENSE](LICENSE)). Third-party code keeps its own licences: `spectral_world_renderer/third_party/THIRD_PARTY.md`; this includes the adapted files `spectral_world_renderer/scene_loader.py` and `spectral_world_renderer/nht/trainer.py`. The components derived from 3D Gaussian Splatting (Inria) are restricted to non-commercial research use.
 
 ## Citation
 

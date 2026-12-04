@@ -3,12 +3,12 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "abundance-gs"
+name = "spectral-world-renderer"
 version = "1.0.0"
-description = "Abundance-GS: hyperspectral unmixing with Gaussian splatting and a per-hit abundance decoder"
+description = "SWR: hyperspectral unmixing with Gaussian splatting and a per-hit abundance decoder"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT (package); third-party licences in abundance_gs/third_party/THIRD_PARTY.md" }
+license = { text = "MIT (package); third-party licences in spectral_world_renderer/third_party/THIRD_PARTY.md" }
 authors = [
   { name = "Chia-Ming Lee" }, { name = "Yu-Jou Hsiao" }, { name = "Ming-Ching Chang" },
   { name = "Xin Li" }, { name = "Yu-Lun Liu" }, { name = "Chih-Chung Hsu" },
@@ -18,10 +18,10 @@ authors = [
 dependencies = []
 
 [project.scripts]
-abgs = "abundance_gs.entry:main"
+swr = "spectral_world_renderer.entry:main"
 
 [tool.setuptools.packages.find]
-include = ["abundance_gs*"]
+include = ["spectral_world_renderer*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.cu", "*.cuh", "*.h", "*.hpp", "*.inl", "*.cpp", "*.md", "LICENSE*", "*.txt", "glm/**/*"]

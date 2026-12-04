@@ -3,20 +3,20 @@
   "description": "NeSpoF scene3: real capture, reference preset, K = 16, seed 42",
   "scene_id": "nespof_scene3",
   "data": {
-    "anchor_scene": "${ABGS_DATA_ROOT}/nespof/nespof_scene3/anchor_input"
+    "anchor_scene": "${SWR_DATA_ROOT}/nespof/nespof_scene3/anchor_input"
   },
   "packs": {
-    "train": "${ABGS_DATA_ROOT}/packs/nespof_scene3/train",
-    "eval": "${ABGS_DATA_ROOT}/packs/nespof_scene3/eval"
+    "train": "${SWR_DATA_ROOT}/packs/nespof_scene3/train",
+    "eval": "${SWR_DATA_ROOT}/packs/nespof_scene3/eval"
   },
   "pack_export": {
-    "state": "${ABGS_MODELS_ROOT}/nespof_scene3/reference/state.pt",
-    "source_path": "${ABGS_DATA_ROOT}/nespof/nespof_scene3/source",
-    "anchor": "${ABGS_MODELS_ROOT}/nespof_scene3/reference/anchor"
+    "state": "${SWR_MODELS_ROOT}/nespof_scene3/reference/state.pt",
+    "source_path": "${SWR_DATA_ROOT}/nespof/nespof_scene3/source",
+    "anchor": "${SWR_MODELS_ROOT}/nespof_scene3/reference/anchor"
   },
   "paper_model": {
-    "anchor_ply": "${ABGS_MODELS_ROOT}/nespof_scene3/anchor/point_cloud.ply",
-    "source": "${ABGS_MODELS_ROOT}/nespof_scene3/source/ckpt.pt",
-    "model": "${ABGS_MODELS_ROOT}/nespof_scene3/decoder/model_ema.pt"
+    "anchor_ply": "${SWR_MODELS_ROOT}/nespof_scene3/anchor/point_cloud.ply",
+    "source": "${SWR_MODELS_ROOT}/nespof_scene3/source/ckpt.pt",
+    "model": "${SWR_MODELS_ROOT}/nespof_scene3/decoder/model_ema.pt"
   }
 }

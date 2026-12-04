@@ -2,9 +2,9 @@
   "extends": "swr_bench",
   "description": "SWR-Bench Market, main-table model K = 24, standard preset, seed 42",
   "data": {
-    "anchor_scene": "${ABGS_DATA_ROOT}/swr_bench/market/anchor_input",
-    "noisy_dataset": "${ABGS_DATA_ROOT}/swr_bench/market/noisy",
-    "clean_dataset": "${ABGS_DATA_ROOT}/swr_bench/market/clean",
+    "anchor_scene": "${SWR_DATA_ROOT}/swr_bench/market/anchor_input",
+    "noisy_dataset": "${SWR_DATA_ROOT}/swr_bench/market/noisy",
+    "clean_dataset": "${SWR_DATA_ROOT}/swr_bench/market/clean",
     "clean_hsi_subdir": "hsi",
     "label_space": "primary6"
   },
@@ -12,8 +12,8 @@
     "resolution": "1"
   },
   "packs": {
-    "train": "${ABGS_DATA_ROOT}/packs/market/train",
-    "eval": "${ABGS_DATA_ROOT}/packs/market/eval"
+    "train": "${SWR_DATA_ROOT}/packs/market/train",
+    "eval": "${SWR_DATA_ROOT}/packs/market/eval"
   },
   "decoder": {
     "materials": 24
@@ -33,10 +33,10 @@
     ]
   },
   "paper_model": {
-    "anchor_ply": "${ABGS_MODELS_ROOT}/market/anchor/point_cloud.ply",
-    "source": "${ABGS_MODELS_ROOT}/market/source/ckpt.pt",
-    "clusters": "${ABGS_MODELS_ROOT}/market/clusters_K24",
-    "model": "${ABGS_MODELS_ROOT}/market/decoder/model_ema.pt",
-    "eval_dir": "${ABGS_MODELS_ROOT}/market/eval"
+    "anchor_ply": "${SWR_MODELS_ROOT}/market/anchor/point_cloud.ply",
+    "source": "${SWR_MODELS_ROOT}/market/source/ckpt.pt",
+    "clusters": "${SWR_MODELS_ROOT}/market/clusters_K24",
+    "model": "${SWR_MODELS_ROOT}/market/decoder/model_ema.pt",
+    "eval_dir": "${SWR_MODELS_ROOT}/market/eval"
   }
 }

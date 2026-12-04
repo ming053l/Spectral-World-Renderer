@@ -2,9 +2,9 @@
   "extends": "swr_bench",
   "description": "SWR-Bench Karst, main-table model K = 16, standard preset, seed 42",
   "data": {
-    "anchor_scene": "${ABGS_DATA_ROOT}/swr_bench/karst/anchor_input",
-    "noisy_dataset": "${ABGS_DATA_ROOT}/swr_bench/karst/noisy",
-    "clean_dataset": "${ABGS_DATA_ROOT}/swr_bench/karst/clean",
+    "anchor_scene": "${SWR_DATA_ROOT}/swr_bench/karst/anchor_input",
+    "noisy_dataset": "${SWR_DATA_ROOT}/swr_bench/karst/noisy",
+    "clean_dataset": "${SWR_DATA_ROOT}/swr_bench/karst/clean",
     "clean_hsi_subdir": "hsi",
     "label_space": "classes5"
   },
@@ -12,8 +12,8 @@
     "resolution": "1"
   },
   "packs": {
-    "train": "${ABGS_DATA_ROOT}/packs/karst/train",
-    "eval": "${ABGS_DATA_ROOT}/packs/karst/eval"
+    "train": "${SWR_DATA_ROOT}/packs/karst/train",
+    "eval": "${SWR_DATA_ROOT}/packs/karst/eval"
   },
   "decoder": {
     "materials": 32
@@ -33,10 +33,10 @@
     ]
   },
   "paper_model": {
-    "anchor_ply": "${ABGS_MODELS_ROOT}/karst/anchor/point_cloud.ply",
-    "source": "${ABGS_MODELS_ROOT}/karst/source/ckpt.pt",
-    "clusters": "${ABGS_MODELS_ROOT}/karst/clusters_K32",
-    "model": "${ABGS_MODELS_ROOT}/karst/decoder/model_ema.pt",
-    "eval_dir": "${ABGS_MODELS_ROOT}/karst/eval"
+    "anchor_ply": "${SWR_MODELS_ROOT}/karst/anchor/point_cloud.ply",
+    "source": "${SWR_MODELS_ROOT}/karst/source/ckpt.pt",
+    "clusters": "${SWR_MODELS_ROOT}/karst/clusters_K32",
+    "model": "${SWR_MODELS_ROOT}/karst/decoder/model_ema.pt",
+    "eval_dir": "${SWR_MODELS_ROOT}/karst/eval"
   }
 }

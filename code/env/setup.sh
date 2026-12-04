@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Build the Abundance-GS environment:   env/setup.sh [PREFIX]      (default: $ABGS_ENV_PREFIX or ~/envs/abundance_gs)
+# Build the SWR environment:   env/setup.sh [PREFIX]      (default: $SWR_ENV_PREFIX or ~/envs/swr)
 #  1. conda environment: python 3.10 + CUDA 12.9 compiler / runtime headers (for the package's JIT CUDA extensions)
 #  2. pip packages pinned in env/requirements.lock (generated from env/requirements.txt), torch 2.9.1+cu126
 #  3. tiny-cuda-nn torch bindings built from the pinned upstream commit, with the RTC headers next to the module
 #  4. the torchvision weights of the LPIPS metric cached in the build directory (TORCH_HOME)
-#  5. the package itself (`pip install -e .`, console script `abgs`) and its CUDA extensions (`abgs build`, compiled
+#  5. the package itself (`pip install -e .`, console script `swr`) and its CUDA extensions (`swr build`, compiled
 #     through env/env.sh, i.e. with the conda g++ where the system g++ is older than 11)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-PREFIX="${1:-${ABGS_ENV_PREFIX:-$HOME/envs/abundance_gs}}"
-BUILD="${ABGS_BUILD_DIR:-$HOME/.cache/abundance_gs/build}"
+PREFIX="${1:-${SWR_ENV_PREFIX:-$HOME/envs/swr}}"
+BUILD="${SWR_BUILD_DIR:-$HOME/.cache/swr/build}"
 TCNN_COMMIT=0109538c37ac0bf613f2bac8de6cda48352feca7
 CONDA="${CONDA_EXE:-conda}"
 
@@ -48,5 +48,5 @@ done
 # LPIPS backbones (torchvision) for the source-field evaluation
 TORCH_HOME="$BUILD/torch_home" "$PY" -c 'import torchvision; torchvision.models.vgg16(weights="DEFAULT"); torchvision.models.alexnet(weights="DEFAULT")'
 "$PY" -m pip install --no-deps --no-build-isolation -e "$HERE/.."
-ABGS_ENV_PREFIX="$PREFIX" ABGS_BUILD_DIR="$BUILD" "$PREFIX/bin/abgs" build
-echo "Abundance-GS environment ready: $PREFIX  (set ABGS_ENV_PREFIX if it is not the default)"
+SWR_ENV_PREFIX="$PREFIX" SWR_BUILD_DIR="$BUILD" "$PREFIX/bin/swr" build
+echo "SWR environment ready: $PREFIX  (set SWR_ENV_PREFIX if it is not the default)"
